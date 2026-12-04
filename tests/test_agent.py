@@ -21,3 +21,12 @@ def test_retry_and_python():
                     "done"])
     r = analyse(db(), "q", True, ask=lambda m: next(replies))
     assert len(r["data"]) == 3 and r["output"].strip() == "3" and r["answer"] == "done"
+
+
+def test_follow_up_history_is_sent():
+    seen = []
+    def fake(messages):
+        seen.append([m["content"] for m in messages])
+        return '{"sql":"SELECT ticker FROM data LIMIT 1"}' if len(seen) == 1 else "ok"
+    analyse(db(), "and only AAA?", ask=fake, history=[("avg close?", "SELECT 1")])
+    assert "avg close?" in seen[0] and seen[0][-1] == "and only AAA?"

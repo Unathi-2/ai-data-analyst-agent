@@ -57,12 +57,15 @@ def run_python(code, df):
 PLAN = """You are a data analyst. SQLite schema:
 {schema}
 Reply with JSON only: {{"sql": "one SELECT query", "python": "optional pandas code on df (the SQL result) that prints findings",
-"chart": {{"type": "bar|line|scatter|none", "x": "column", "y": "column"}}}}"""
+"chart": {{"type": "bar|line|scatter|histogram|none", "x": "column", "y": "column", "color": "optional column"}}}}"""
 
 
-def analyse(con, question, allow_python=False, ask=llm, retries=2):
-    messages = [{"role": "system", "content": PLAN.format(schema=schema(con))},
-                {"role": "user", "content": question}]
+def analyse(con, question, allow_python=False, ask=llm, retries=2, history=()):
+    messages = [{"role": "system", "content": PLAN.format(schema=schema(con))}]
+    for past_question, past_sql in list(history)[-3:]:   # recent turns, for follow ups
+        messages += [{"role": "user", "content": past_question},
+                     {"role": "assistant", "content": json.dumps({"sql": past_sql})}]
+    messages.append({"role": "user", "content": question})
     for attempt in range(retries + 1):
         reply = ask(messages)
         try:
