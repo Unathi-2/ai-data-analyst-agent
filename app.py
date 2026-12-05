@@ -52,6 +52,8 @@ def show(i, turn):
     st.chat_message("user").write(turn["question"])
     with st.chat_message("assistant"):
         st.write(turn["answer"])
+        if not turn["plan"]["sql"]:
+            return
         figure = make_chart(turn["plan"].get("chart") or {}, turn["data"])
         if figure:
             st.plotly_chart(figure, key=f"chart{i}")
@@ -78,7 +80,7 @@ if question:
         state.asked += 1
         try:
             with st.spinner("Analysing"):
-                history = [(t["question"], t["plan"]["sql"]) for t in state.turns]
+                history = [(t["question"], t["plan"]["sql"] or t["answer"]) for t in state.turns]
                 result = analyse(connect(), question, allow_python, history=history)
             state.turns.append({"question": question, **result})
             st.rerun()

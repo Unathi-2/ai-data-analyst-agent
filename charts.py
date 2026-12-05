@@ -18,6 +18,9 @@ def make_chart(spec, data):
 def make_report(turns):
     parts = ["# Analysis report"]
     for t in turns:
-        parts += [f"## {t['question']}", t["answer"], f"```sql\n{t['plan']['sql']}\n```",
+        parts += [f"## {t['question']}", t["answer"]]
+        if not t["plan"]["sql"]:
+            continue
+        parts += [f"```sql\n{t['plan']['sql']}\n```",
                   f"Rows returned: {len(t['data'])}. First 20:", f"```\n{t['data'].head(20).to_string(index=False)}\n```"]
     return "\n\n".join(parts) + "\n"

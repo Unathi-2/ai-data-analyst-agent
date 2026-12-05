@@ -30,3 +30,17 @@ def test_follow_up_history_is_sent():
         return '{"sql":"SELECT ticker FROM data LIMIT 1"}' if len(seen) == 1 else "ok"
     analyse(db(), "and only AAA?", ask=fake, history=[("avg close?", "SELECT 1")])
     assert "avg close?" in seen[0] and seen[0][-1] == "and only AAA?"
+
+
+def test_greeting_needs_no_sql():
+    r = analyse(db(), "hi", ask=lambda m: '{"reply":"Hello"}')
+    assert r["answer"] == "Hello" and r["data"].empty
+
+
+def test_model_sees_real_values():
+    seen = []
+    def fake(messages):
+        seen.append(messages[0]["content"])
+        return '{"reply":"ok"}'
+    analyse(db(), "what is in here", ask=fake)
+    assert "AAA" in seen[0] and "2025-01-01" in seen[0]
