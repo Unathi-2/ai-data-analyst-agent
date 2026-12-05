@@ -1,4 +1,4 @@
-"""Interactive charts and downloadable reports."""
+"""Interactive charts for the screen."""
 import plotly.express as px
 
 
@@ -13,14 +13,3 @@ def make_chart(spec, data):
     if draw is None or y not in data:
         return None
     return draw(data, x=x, y=y, color=color)
-
-
-def make_report(turns):
-    parts = ["# Analysis report"]
-    for t in turns:
-        parts += [f"## {t['question']}", t["answer"]]
-        if not t["plan"]["sql"]:
-            continue
-        parts += [f"```sql\n{t['plan']['sql']}\n```",
-                  f"Rows returned: {len(t['data'])}. First 20:", f"```\n{t['data'].head(20).to_string(index=False)}\n```"]
-    return "\n\n".join(parts) + "\n"

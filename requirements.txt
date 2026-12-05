@@ -3,4 +3,9 @@ pandas
 numpy
 requests
 plotly
+openpyxl
+python-docx
+reportlab
+matplotlib
+psycopg[binary]
 pytest
